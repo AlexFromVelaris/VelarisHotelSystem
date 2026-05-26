@@ -17,10 +17,10 @@ public class Rezerwacja {
     Date dataRozpoczecia;
     Date dataWymeldowania;
 
-    Integer GetId(){return this.id;}
-    Klient GetKlient(){return this.klient;}
-    Date GetDataRozp(){return this.dataRozpoczecia;}
-    Date GetDataWymel(){return this.dataWymeldowania;}
+    public Integer GetId(){return this.id;}
+    public Klient GetKlient(){return this.klient;}
+    public Date GetDataRozp(){return this.dataRozpoczecia;}
+    public Date GetDataWymel(){return this.dataWymeldowania;}
 
     public void SetId(Integer id){this.id=id;}
     public void SetDataRozp(Date dataRozpoczecia){this.dataRozpoczecia=dataRozpoczecia;}

@@ -11,7 +11,7 @@ public class Pokój {
 
     Integer id;
     //1 - jedno łóżko zwykłe, 2 - łóżko kingsize, 3 - 2 łóżka, - 2 łóżka king size, 4 - łóżko queen
-    Integer size;
+    RodzajPokoju rodzaj;
     String description;
     Double cena;
 

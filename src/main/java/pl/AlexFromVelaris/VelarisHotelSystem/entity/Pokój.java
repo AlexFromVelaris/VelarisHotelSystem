@@ -1,8 +1,7 @@
-package pl.AlexFromVelaris.VelarisHotelSystem.ApiLayer.Models;
+package pl.AlexFromVelaris.VelarisHotelSystem.entity;
 
 
 import jakarta.persistence.*;
-import jakarta.persistence.criteria.CriteriaBuilder;
 
 @Entity
 @Table(name = "Pokój")

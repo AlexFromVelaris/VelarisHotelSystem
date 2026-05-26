@@ -1,4 +1,4 @@
-package pl.AlexFromVelaris.VelarisHotelSystem.ApiLayer.Models;
+package pl.AlexFromVelaris.VelarisHotelSystem.entity;
 
 import jakarta.persistence.*;
 

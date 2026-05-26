@@ -13,7 +13,7 @@ public class Zameldowanie {
     Integer id;
     Date dataRezerwacji;
     @ManyToOne
-    @JoinColumn(name = "klient_id")
-    Klient klient;
+    @JoinColumn(name = "rezerwacja_id")
+    Rezerwacja rezerwacja;
 
 }

@@ -1,4 +1,27 @@
 package pl.AlexFromVelaris.VelarisHotelSystem.ApiLayer.Models;
 
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.criteria.CriteriaBuilder;
+
+@Entity
+@Table(name = "Pokój")
 public class Pokój {
+
+    Integer id;
+    //1 - jedno łóżko zwykłe, 2 - łóżko kingsize, 3 - 2 łóżka, - 2 łóżka king size, 4 - łóżko queen
+    Integer size;
+    String description;
+    Double cena;
+
+    public Integer GetId(){return this.id;}
+    public Integer GetSize(){return this.size;}
+    public String GetDescription(){return this.description;}
+    public Double GetCena(){return this.cena;}
+
+    public void SetId(Integer id){this.id=id;}
+    public void SetSize(Integer size){this.size=size;}
+    public void SetDescription(String description){this.description=description;}
+    public void SetCena(Double cena){this.cena=cena;}
 }

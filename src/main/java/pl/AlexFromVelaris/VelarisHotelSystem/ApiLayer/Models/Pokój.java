@@ -1,18 +1,16 @@
 package pl.AlexFromVelaris.VelarisHotelSystem.ApiLayer.Models;
 
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.persistence.criteria.CriteriaBuilder;
 
 @Entity
 @Table(name = "Pokój")
 public class Pokój {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     Integer id;
-    //1 - jedno łóżko zwykłe, 2 - łóżko kingsize, 3 - 2 łóżka, - 2 łóżka king size, 4 - łóżko queen
     @ManyToOne
     @JoinColumn(name = "rodzaj_id")
     RodzajPokoju rodzaj;

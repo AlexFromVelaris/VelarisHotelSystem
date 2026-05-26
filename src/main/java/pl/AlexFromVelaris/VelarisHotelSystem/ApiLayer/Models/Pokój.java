@@ -16,12 +16,12 @@ public class Pokój {
     Double cena;
 
     public Integer GetId(){return this.id;}
-    public Integer GetSize(){return this.size;}
+    public RodzajPokoju GetRodzaj(){return this.rodzaj;}
     public String GetDescription(){return this.description;}
     public Double GetCena(){return this.cena;}
 
     public void SetId(Integer id){this.id=id;}
-    public void SetSize(Integer size){this.size=size;}
+    public void SetRodzaj(RodzajPokoju size){this.rodzaj=size;}
     public void SetDescription(String description){this.description=description;}
     public void SetCena(Double cena){this.cena=cena;}
 }

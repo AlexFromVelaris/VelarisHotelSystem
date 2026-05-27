@@ -18,7 +18,7 @@ public class KlientService {
     }
 
     //Mapping
-    public KlientDto ToDto(Klient encja)
+    KlientDto ToDto(Klient encja)
     {
         KlientDto dto = new KlientDto();
 

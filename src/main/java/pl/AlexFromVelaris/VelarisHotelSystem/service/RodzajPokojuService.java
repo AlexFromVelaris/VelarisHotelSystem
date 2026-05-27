@@ -21,7 +21,7 @@ public class RodzajPokojuService {
     }
 
     //Mapowanie
-    public RodzajPokojuDto ToDto(RodzajPokoju encja)
+    RodzajPokojuDto ToDto(RodzajPokoju encja)
     {
         RodzajPokojuDto dto = new RodzajPokojuDto();
         dto.SetId(encja.GetId());

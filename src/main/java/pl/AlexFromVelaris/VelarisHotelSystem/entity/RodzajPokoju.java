@@ -9,11 +9,11 @@ public class RodzajPokoju {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Integer id;
-    Integer łóżka;
+    Integer Lozka;
 
     public Integer GetId(){return this.id;}
-    public Integer GetŁóżka(){return this.łóżka;}
+    public Integer GetLozka(){return this.Lozka;}
 
     public void SetId(Integer id){this.id=id;}
-    public void SetŁóżka(Integer łóżka){this.łóżka = łóżka;}
+    public void SetLozka(Integer Lozka){this.Lozka = Lozka;}
 }

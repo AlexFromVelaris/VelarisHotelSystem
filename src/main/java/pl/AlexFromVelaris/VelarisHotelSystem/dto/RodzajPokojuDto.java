@@ -6,8 +6,8 @@ public class RodzajPokojuDto {
     Integer łóżka;
 
     public Integer GetId(){return this.id;}
-    public Integer GetŁóżka(){return this.łóżka;}
+    public Integer GetLozka(){return this.łóżka;}
 
     public void SetId(Integer id){this.id=id;}
-    public void SetŁóżka(Integer łóżka){this.łóżka = łóżka;}
+    public void Setlozka(Integer łóżka){this.łóżka = łóżka;}
 }

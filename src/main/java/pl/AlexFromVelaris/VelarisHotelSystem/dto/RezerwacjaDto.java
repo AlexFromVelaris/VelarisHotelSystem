@@ -8,11 +8,14 @@ public class RezerwacjaDto {
 
     Integer id;
     String klient;
+    String pokoj;
     Date dataRozpoczecia;
     Date dataWymeldowania;
 
     public Integer GetId(){return this.id;}
     public String GetKlient(){return this.klient;}
+    //ID#NazwaPokoju
+    public String GetPokoj(){return this.pokoj;}
     public Date GetDataRozp(){return this.dataRozpoczecia;}
     public Date GetDataWymel(){return this.dataWymeldowania;}
 
@@ -20,6 +23,7 @@ public class RezerwacjaDto {
     public void SetDataRozp(Date dataRozpoczecia){this.dataRozpoczecia=dataRozpoczecia;}
     public void SetDataWymel(Date dataWymeldowania){this.dataWymeldowania=dataWymeldowania;}
     public void SetKlient(String klient){this.klient=klient;}
+    public void SetPokoj(String pokoj){this.pokoj=pokoj;}
 
 
 }

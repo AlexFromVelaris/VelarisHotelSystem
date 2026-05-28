@@ -3,8 +3,10 @@ package pl.AlexFromVelaris.VelarisHotelSystem.service;
 import org.springframework.stereotype.Service;
 import pl.AlexFromVelaris.VelarisHotelSystem.dto.RezerwacjaDto;
 import pl.AlexFromVelaris.VelarisHotelSystem.entity.Klient;
+import pl.AlexFromVelaris.VelarisHotelSystem.entity.Pokoj;
 import pl.AlexFromVelaris.VelarisHotelSystem.entity.Rezerwacja;
 import pl.AlexFromVelaris.VelarisHotelSystem.repository.KlientRepository;
+import pl.AlexFromVelaris.VelarisHotelSystem.repository.PokojRepository;
 import pl.AlexFromVelaris.VelarisHotelSystem.repository.RezerwacjaRepository;
 
 import java.util.ArrayList;
@@ -16,10 +18,12 @@ public class RezerwacjaService {
 
     RezerwacjaRepository repository;
     KlientRepository klientRepository;
-    public RezerwacjaService(RezerwacjaRepository repository, KlientRepository klientRepository)
+    PokojRepository pokojRepository;
+    public RezerwacjaService(RezerwacjaRepository repository, KlientRepository klientRepository, PokojRepository pokojRepository)
     {
         this.repository = repository;
         this.klientRepository = klientRepository;
+        this.pokojRepository= pokojRepository;
     }
 
     //Mapping
@@ -31,6 +35,7 @@ public class RezerwacjaService {
         dto.SetDataRozp(encja.GetDataRozp());
         dto.SetDataWymel(encja.GetDataWymel());
         dto.SetKlient(encja.GetKlient().GetImie() + " " + encja.GetKlient().GetNazwisko());
+        dto.SetPokoj(encja.getPokoj().GetId()+"#"+encja.getPokoj().GetNazwa());
 
         return dto;
     }
@@ -61,10 +66,9 @@ public class RezerwacjaService {
 
         Optional<Klient> optionalKlient = Optional.ofNullable(klientRepository.findByImieAndNazwisko(
                 dto.GetKlient().split(" ")[0],
-                dto.GetKlient().split(" ")[1]
-        ));
+                dto.GetKlient().split(" ")[1]));
 
-        encja.SetId(dto.GetId());
+        Optional<Pokoj> optionalPokoj = pokojRepository.findById(Integer.parseInt(dto.GetPokoj().split("#")[0]));        encja.SetId(dto.GetId());
         encja.SetKlient(optionalKlient.get());
         encja.SetDataRozp(dto.GetDataRozp());
         encja.SetDataWymel(dto.GetDataWymel());

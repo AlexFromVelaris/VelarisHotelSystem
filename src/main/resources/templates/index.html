@@ -1,32 +1,65 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pl">
 <head>
-    <meta charse    t="UTF-8">
-    <title>Velaris Hotel</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="IndexStyle.css">
+    <title>Velaris Hotel</title>
 </head>
 <body>
+
 <header>
-    <p class="start">Start</p>
-    <p class="menu">O nas</p>
-    <p class="menu">Restauracja</p>
-    <p class="menu">Pokoje</p>
-    <p class="menu">Galeria</p>
-    <p class="menu">Kontakt</p>
-    <p class="rezerwacja">Zarezerwój</p>
+    <nav>
+        <a href="#" class="start">Start</a>
+        <a href="#" class="menu">O nas</a>
+        <a href="#" class="menu">Restauracja</a>
+        <a href="#" class="menu">Pokoje</a>
+        <a href="#" class="menu">Galeria</a>
+        <a href="#" class="menu">Kontakt</a>
+        <a href="#" class="rezerwacja">Zarezerwuj</a>
+    </nav>
 </header>
+
 <main>
-    <div class="content" >
-        <h1>Witamy w Hotelu Velaris, tutaj śpisz pośród snów które się spełniają!</h1>
-        <h2>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.</h2>
+    <div class="content">
+        <h1>Witamy w Hotelu Velaris, tutaj śpisz pośród snów, które się spełniają!</h1>
+        <p>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.</p>
+        
         <div class="RoomDisplay">
-            <button onclick="TurnLeft"></button>
-            <img src="Room1.png">
-            <button onclick="TurnRight"></button>
+            <button onclick="turnLeft()">&#10094;</button> <!-- Lewa strzałka HTML -->
+            <div class="image-container">
+                <img id="slider-image" src="Room1.jpg" alt="Pokój hotelowy">
+            </div>
+            <button onclick="turnRight()">&#10095;</button> <!-- Prawa strzałka HTML -->
         </div>
-        <h3>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.</h3>
+
+        <p>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor.</p>
     </div>
 </main>
+
 <footer>Footer</footer>
+
+<script>
+    const images = [
+        "Room1.jpg",
+        "Room2.jpg",
+        "Room3.jpg",
+        "Room4.jpg"
+    ];
+
+    let currentIndex = 0;
+    const imgElement = document.getElementById("slider-image");
+
+    function turnLeft() {
+        currentIndex = (currentIndex - 1 + images.length) % images.length;
+        imgElement.src = images[currentIndex];
+    }
+
+    function turnRight() {
+        currentIndex = (currentIndex + 1) % images.length;
+        imgElement.src = images[currentIndex];
+    }
+</script>
+
 </body>
 </html>

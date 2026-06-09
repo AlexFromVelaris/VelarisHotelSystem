@@ -7,10 +7,16 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/rooms")
+@RequestMapping("/api/rooms") // Dobra praktyka: adresy API zaczynamy od /api
 public class RoomController {
 
-    /*@GetMapping
+    @GetMapping // Metoda GET pod adresem /api/rooms - pobieranie danych
     public List<Map<String, Object>> getRooms() {
-    }*/
+        // Na razie zwracamy sztywne dane (mock), zanim zatrudnisz do tego bazę i JPA
+        return List.of(
+                Map.of("id", 1, "name", "Pokój Jednoosobowy z widokiem", "price", 250, "desc", "Przytulny pokój z widokiem na góry."),
+                Map.of("id", 2, "name", "Apartament Królewski", "price", 600, "desc", "Ekskluzywny apartament dla wymagających."),
+                Map.of("id", 3, "name", "Pokój Dwuosobowy Standard", "price", 350, "desc", "Komfortowy pokój dla dwojga.")
+        );
+    }
 }

@@ -10,55 +10,152 @@
 
 <header>
     <nav>
-        <a href="#" class="start">Start</a>
-        <a href="#" class="menu">O nas</a>
-        <a href="#" class="menu">Restauracja</a>
-        <a href="#" class="menu">Pokoje</a>
-        <a href="#" class="menu">Galeria</a>
-        <a href="#" class="menu">Kontakt</a>
-        <a href="#" class="rezerwacja">Zarezerwuj</a>
+        <a href="#" class="start" data-page="start">Start</a>
+        <a href="#" class="menu" data-page="about">O nas</a>
+        <a href="#" class="menu" data-page="restaurant">Restauracja</a>
+        <a href="#" class="menu" data-page="rooms">Pokoje</a>
+        <a href="#" class="menu" data-page="gallery">Galeria</a>
+        <a href="#" class="menu" data-page="contact">Kontakt</a>
+        <a href="#" class="rezerwacja" data-page="reserve">Zarezerwuj</a>
     </nav>
 </header>
 
-<main>
-    <div class="content">
-        <h1>Witamy w Hotelu Velaris, tutaj śpisz pośród snów, które się spełniają!</h1>
-        <p>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.</p>
-        
-        <div class="RoomDisplay">
-            <button onclick="turnLeft()">&#10094;</button> <!-- Lewa strzałka HTML -->
-            <div class="image-container">
-                <img id="slider-image" src="Room1.jpg" alt="Pokój hotelowy">
-            </div>
-            <button onclick="turnRight()">&#10095;</button> <!-- Prawa strzałka HTML -->
-        </div>
+<main id="app-main">
+    </main>
 
-        <p>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor.</p>
-    </div>
-</main>
-
-<footer>Footer</footer>
+<footer></footer>
 
 <script>
-    const images = [
-        "Room1.jpg",
-        "Room2.jpg",
-        "Room3.jpg",
-        "Room4.jpg"
-    ];
+    const sliderImages = ["Room1.jpg", "Room2.jpg", "Room3.jpg", "Room4.jpg"];
+    let currentSliderIndex = 0;
 
-    let currentIndex = 0;
-    const imgElement = document.getElementById("slider-image");
+    const views = {
+        start: () => `
+            <div class="content">
+                <h1>Witamy w Hotelu Velaris, tutaj śpisz pośród snów, które się spełniają!</h1>
+                <p>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.</p>
+                
+                <div class="RoomDisplay">
+                    <button onclick="changeSlide(-1)">&#10094;</button>
+                    <div class="image-container">
+                        <img id="slider-image" src="${sliderImages[currentSliderIndex]}" alt="Pokój hotelowy">
+                    </div>
+                    <button onclick="changeSlide(1)">&#10095;</button>
+                </div>
 
-    function turnLeft() {
-        currentIndex = (currentIndex - 1 + images.length) % images.length;
-        imgElement.src = images[currentIndex];
+                <p>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor.</p>
+            </div>
+        `,
+        about: () => `
+            <div class="content">
+                <h1>O nas</h1>
+                <p>Informacje o hotelu Velaris...</p>
+            </div>
+        `,
+        restaurant: () => `
+            <div class="content">
+                <h1>Restauracja</h1>
+                <p>Menu i opis naszej hotelowej restauracji...</p>
+            </div>
+        `,
+        rooms: () => {
+            setTimeout(fetchRoomsFromApi, 50);
+            return `
+                <div class="content">
+                    <h1>Nasze Pokoje</h1>
+                    <p>Poniżej znajduje się lista pokoi pobrana bezpośrednio z bazy danych przez Spring Boot REST API:</p>
+                    <div id="rooms-list" class="rooms-grid">
+                        <p>Ładowanie pokoi z serwera...</p>
+                    </div>
+                </div>
+            `;
+        },
+        gallery: () => `
+            <div class="content">
+                <h1>Galeria</h1>
+                <p>Zdjęcia obiektu...</p>
+            </div>
+        `,
+        contact: () => `
+            <div class="content">
+                <h1>Kontakt</h1>
+                <p>Dane kontaktowe hotelu...</p>
+            </div>
+        `,
+        reserve: () => `
+            <div class="content">
+                <h1>Zarezerwuj pokój</h1>
+                <p>Formularz rezerwacyjny...</p>
+            </div>
+        `
+    };
+
+    const mainElement = document.getElementById("app-main");
+
+    function navigateTo(pageKey) {
+        if (views[pageKey]) {
+            mainElement.innerHTML = views[pageKey]();
+            
+            document.querySelectorAll("header nav a").forEach(link => {
+                if (link.getAttribute("data-page") === pageKey) {
+                    link.classList.add("active");
+                } else {
+                    link.classList.remove("active");
+                }
+            });
+        }
     }
 
-    function turnRight() {
-        currentIndex = (currentIndex + 1) % images.length;
-        imgElement.src = images[currentIndex];
+    document.querySelectorAll("header nav a").forEach(link => {
+        link.addEventListener("click", (event) => {
+            event.preventDefault(); 
+            const page = link.getAttribute("data-page");
+            navigateTo(page);
+        });
+    });
+
+    function changeSlide(direction) {
+        currentSliderIndex = (currentSliderIndex + direction + sliderImages.length) % sliderImages.length;
+        const imgElement = document.getElementById("slider-image");
+        if (imgElement) {
+            imgElement.src = sliderImages[currentSliderIndex];
+        }
     }
+
+    function fetchRoomsFromApi() {
+        const roomsContainer = document.getElementById("rooms-list");
+        if (!roomsContainer) return;
+
+        fetch('/api/rooms')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Błąd pobierania danych z API");
+                }
+                return response.json();
+            })
+            .then(rooms => {
+                if(rooms.length === 0) {
+                    roomsContainer.innerHTML = "<p>Brak dostępnych pokoi w systemie.</p>";
+                    return;
+                }
+                roomsContainer.innerHTML = rooms.map(room => `
+                    <div class="room-card" style="background: white; padding: 20px; margin: 10px; border-radius: 8px; text-align: left; color: black;">
+                        <h3>${room.name}</h3>
+                        <p>${room.desc}</p>
+                        <p><strong>Cena od: ${room.price} PLN / doba</strong></p>
+                        <button class="select-room-btn">Wybierz</button>
+                    </div>
+                `).join('');
+            })
+            .catch(error => {
+                console.error("Problem:", error);
+                roomsContainer.innerHTML = `<p style="color:red;">Nie udało się załadować pokoi. Kod błędu w konsoli (F12).</p>`;
+            });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+        navigateTo("start");
+    });
 </script>
 
 </body>

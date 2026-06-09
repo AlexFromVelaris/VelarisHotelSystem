@@ -1,6 +1,5 @@
 package pl.AlexFromVelaris.VelarisHotelSystem.entity;
 
-
 import jakarta.persistence.*;
 
 @Entity
@@ -9,18 +8,20 @@ public class Pokoj {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Integer id;
-    String description;
-    String nazwa;
-    Double cena;
+    private Integer id;
 
-    public Integer GetId(){return this.id;}
-    public String GetNazwa(){return this.nazwa;}
-    public String GetDescription(){return this.description;}
-    public Double GetCena(){return this.cena;}
+    private String description;
+    private String nazwa;
+    private Double cena;
 
-    public void SetId(Integer id){this.id=id;}
-    public void SetNazwa(String nazwa){this.nazwa=nazwa;}
-    public void SetDescription(String description){this.description=description;}
-    public void SetCena(Double cena){this.cena=cena;}
+    // Standardowe gettery i settery
+    public Integer getId() { return this.id; }
+    public String getNazwa() { return this.nazwa; }
+    public String getDescription() { return this.description; }
+    public Double getCena() { return this.cena; }
+
+    public void setId(Integer id) { this.id = id; }
+    public void setNazwa(String nazwa) { this.nazwa = nazwa; }
+    public void setDescription(String description) { this.description = description; }
+    public void setCena(Double cena) { this.cena = cena; }
 }

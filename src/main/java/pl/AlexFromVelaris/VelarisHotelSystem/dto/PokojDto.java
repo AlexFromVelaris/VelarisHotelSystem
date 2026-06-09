@@ -1,19 +1,22 @@
 package pl.AlexFromVelaris.VelarisHotelSystem.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class PokojDto {
 
-    Integer id;
-    String nazwa;
-    String description;
-    Double cena;
+    private Integer id;
+    private String nazwa;
+    private String description;
+    private Double cena;
 
-    public Integer GetId(){return this.id;}
-    public String GetNazwa(){return this.nazwa;}
-    public String GetDescription(){return this.description;}
-    public Double GetCena(){return this.cena;}
+    // Gettery i settery w standardzie Java (małe "get" i "set")
+    public Integer getId() { return this.id; }
+    public String getNazwa() { return this.nazwa; }
+    public String getDescription() { return this.description; }
+    public Double getCena() { return this.cena; }
 
-    public void SetId(Integer id){this.id=id;}
-    public void SetDescription(String description){this.description=description;}
-    public void SetNazwa(String nazwa){this.nazwa=nazwa;}
-    public void SetCena(Double cena){this.cena=cena;}
+    public void setId(Integer id) { this.id = id; }
+    public void setNazwa(String nazwa) { this.nazwa = nazwa; }
+    public void setDescription(String description) { this.description = description; }
+    public void setCena(Double cena) { this.cena = cena; }
 }

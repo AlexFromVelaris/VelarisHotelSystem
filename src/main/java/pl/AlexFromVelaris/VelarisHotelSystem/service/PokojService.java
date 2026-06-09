@@ -24,10 +24,10 @@ public class PokojService {
     {
         PokojDto dto = new PokojDto();
 
-        dto.SetId(encja.GetId());
-        dto.SetNazwa(encja.GetNazwa());
-        dto.SetDescription(encja.GetDescription());
-        dto.SetCena(encja.GetCena());
+        dto.setId(encja.getId());
+        dto.setNazwa(encja.getNazwa());
+        dto.setDescription(encja.getDescription());
+        dto.setCena(encja.getCena());
 
         return dto;
     }
@@ -57,9 +57,9 @@ public class PokojService {
     {
         Pokoj encja = new Pokoj();
 
-        encja.SetCena(dto.GetCena());
-        encja.SetNazwa(dto.GetNazwa());
-        encja.SetDescription(dto.GetDescription());
+        encja.setCena(dto.getCena());
+        encja.setNazwa(dto.getNazwa());
+        encja.setDescription(dto.getDescription());
 
         pokojRepository.save(encja);
     }
@@ -69,10 +69,10 @@ public class PokojService {
         Optional<Pokoj> optionalEncja = pokojRepository.findById(id);
         Pokoj encja = optionalEncja.get();
 
-        encja.SetId(dto.GetId());
-        encja.SetCena(dto.GetCena());
-        encja.SetNazwa(dto.GetNazwa());
-        encja.SetDescription(dto.GetDescription());
+        encja.setId(dto.getId());
+        encja.setCena(dto.getCena());
+        encja.setNazwa(dto.getNazwa());
+        encja.setDescription(dto.getDescription());
 
         pokojRepository.save(encja);
     }

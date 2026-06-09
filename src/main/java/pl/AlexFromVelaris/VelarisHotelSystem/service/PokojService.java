@@ -14,7 +14,7 @@ public class PokojService {
 
     PokojRepository pokojRepository;
 
-    public PokojService(PokojRepository pokojRepository, RodzajPokojuRepository rodzajPokojuRepository)
+    public PokojService(PokojRepository pokojRepository)
     {
         this.pokojRepository=pokojRepository;
     }

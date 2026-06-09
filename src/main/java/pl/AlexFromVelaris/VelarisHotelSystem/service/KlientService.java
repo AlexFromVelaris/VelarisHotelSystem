@@ -25,7 +25,7 @@ public class KlientService {
         dto.SetId(encja.GetId());
         dto.SetImie(encja.GetImie());
         dto.SetNazwisko(encja.GetNazwisko());
-        dto.SetPesel(encja.GetPesel());
+        dto.SetEmail(encja.GetEmail());
 
         return dto;
     }
@@ -55,7 +55,7 @@ public class KlientService {
 
         encja.SetImie(dto.GetImie());
         encja.SetNazwisko(dto.GetNazwisko());
-        encja.SetPesel(dto.GetPesel());
+        encja.SetEmail(dto.GetEmail());
 
         repository.save(encja);
     }
@@ -69,7 +69,7 @@ public class KlientService {
         encja.SetId(dto.GetId());
         encja.SetImie(dto.GetImie());
         encja.SetNazwisko(dto.GetNazwisko());
-        encja.SetPesel(dto.GetPesel());
+        encja.SetEmail(dto.GetEmail());
 
         repository.save(encja);
     }

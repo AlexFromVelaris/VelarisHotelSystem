@@ -11,6 +11,7 @@ public class Klient {
     Integer id;
     String imie;
     String nazwisko;
+    @Column(unique = true)
     String email;
 
     public Integer GetId(){return this.id;}

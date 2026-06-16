@@ -5,7 +5,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -22,18 +21,19 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(AbstractHttpConfigurer::disable)
+                .csrf(csrf -> csrf.disable())
 
                 .authorizeHttpRequests(auth -> auth
-                        // === PUBLICZNE ===
-                        .requestMatchers("/", "/index", "/login", "/register", "/api/rooms/**").permitAll()
+                        // PUBLICZNE - najważniejsze na górze
+                        .requestMatchers("/", "/index", "/index.html","/api/me", "/login", "/register").permitAll()
+                        .requestMatchers("/api/rooms/**").permitAll()
                         .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
+                        .requestMatchers("/css/**", "/js/**", "/images/**", "/IndexStyle.css").permitAll()
 
-                        // === DLA ZALOGOWANYCH ===
-                        .requestMatchers("/dashboard", "/my-reservations", "/api/reservations/**").authenticated()
-
-                        // === TYLKO ADMIN ===
+                        // Chronione
+                        .requestMatchers("/user/**").authenticated()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/reservations/**").authenticated()
 
                         // Reszta wymaga logowania
                         .anyRequest().authenticated()
@@ -41,7 +41,7 @@ public class SecurityConfig {
 
                 .formLogin(form -> form
                         .loginPage("/login")
-                        .defaultSuccessUrl("/dashboard", true)   // po zalogowaniu idziemy do dashboardu
+                        .defaultSuccessUrl("/user/dashboard", true)
                         .permitAll()
                 )
 

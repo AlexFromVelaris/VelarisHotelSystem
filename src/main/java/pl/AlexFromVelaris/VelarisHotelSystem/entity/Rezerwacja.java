@@ -21,16 +21,16 @@ public class Rezerwacja {
     Date dataWymeldowania;
 
 
-    public Integer GetId(){return this.id;}
-    public Klient GetKlient(){return this.klient;}
+    public Integer getId(){return this.id;}
+    public Klient getKlient(){return this.klient;}
     public Pokoj getPokoj() {return this.pokoj;}
-    public Date GetDataRozp(){return this.dataRozpoczecia;}
-    public Date GetDataWymel(){return this.dataWymeldowania;}
+    public Date getDataRozp(){return this.dataRozpoczecia;}
+    public Date getDataWymel(){return this.dataWymeldowania;}
 
-    public void SetId(Integer id){this.id=id;}
-    public void SetPokoj(Pokoj pokoj) {this.pokoj = pokoj;}
-    public void SetDataRozp(Date dataRozpoczecia){this.dataRozpoczecia=dataRozpoczecia;}
-    public void SetDataWymel(Date dataWymeldowania){this.dataWymeldowania=dataWymeldowania;}
-    public void SetKlient(Klient klient){this.klient=klient;}
+    public void setId(Integer id){this.id=id;}
+    public void setPokoj(Pokoj pokoj) {this.pokoj = pokoj;}
+    public void setDataRozp(Date dataRozpoczecia){this.dataRozpoczecia=dataRozpoczecia;}
+    public void setDataWymel(Date dataWymeldowania){this.dataWymeldowania=dataWymeldowania;}
+    public void setKlient(Klient klient){this.klient=klient;}
 
 }

@@ -17,8 +17,9 @@
         <a href="#" class="menu" data-page="gallery">Galeria</a>
         <a href="#" class="menu" data-page="contact">Kontakt</a>
         <a href="#" class="rezerwacja" data-page="reserve">Zarezerwuj</a>
-        <a href="/login" class="auth-link">Logowanie</a>
-        <a href="/register" class="auth-link">Rejestracja</a>
+
+        <div id="auth-links" style="display: inline-flex; gap: 15px; margin-left: 30px; border-left: 2px solid #ccc; padding-left: 15px;">
+        </div>
     </nav>
 </header>
 
@@ -28,351 +29,388 @@
 <footer></footer>
 
 <script>
-    const sliderImages = ["Room1.jpg", "Room2.jpg", "Room3.jpg", "Room4.jpg"];
-    let currentSliderIndex = 0;
+    const sliderImages = ["images/Room1.jpg", "images/Room2.jpg", "images/Room3.jpg", "images/Room4.jpg"];    let currentSliderIndex = 0;
 
-    // Stan modułu rezerwacji
-    let currentCalDate = new Date();
-    let selectedCheckIn = null;
-    let selectedCheckOut = null;
-    let occupiedDates = [];
+        // Stan modułu rezerwacji
+        let currentCalDate = new Date();
+        let selectedCheckIn = null;
+        let selectedCheckOut = null;
+        let occupiedDates = [];
+        let isUserAuthenticated = false;
 
-    const views = {
-        start: () => `
-            <div class="content">
-                <h1>Witamy w Hotelu Velaris, tutaj śpisz pośród snów, które się spełniają!</h1>
-                <p>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.</p>
-
-                <div class="RoomDisplay">
-                    <button onclick="changeSlide(-1)">&#10094;</button>
-                    <div class="image-container">
-                        <img id="slider-image" src="${sliderImages[currentSliderIndex]}" alt="Pokój hotelowy">
-                    </div>
-                    <button onclick="changeSlide(1)">&#10095;</button>
-                </div>
-
-                <p>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor.</p>
-            </div>
-        `,
-        about: () => `
-            <div class="content">
-                <h1>O nas</h1>
-                <p>Informacje o hotelu Velaris...</p>
-            </div>
-        `,
-        restaurant: () => `
-            <div class="content">
-                <h1>Restauracja</h1>
-                <p>Menu i opis naszej hotelowej restauracji...</p>
-            </div>
-        `,
-        rooms: () => {
-            setTimeout(fetchRoomsFromApi, 50);
-            return `
+        const views = {
+            start: () => `
                 <div class="content">
-                    <h1>Nasze Pokoje</h1>
-                    <p>Poniżej znajduje się lista pokoi pobrana bezpośrednio z bazy danych przez Spring Boot REST API:</p>
-                    <div id="rooms-list" class="rooms-grid">
-                        <p>Ładowanie pokoi z serwera...</p>
+                    <h1>Witamy w Hotelu Velaris, tutaj śpisz pośród snów, które się spełniają!</h1>
+                    <p>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.</p>
+
+                    <div class="RoomDisplay">
+                        <button onclick="changeSlide(-1)">&#10094;</button>
+                        <div class="image-container">
+                            <img id="slider-image" src="${sliderImages[currentSliderIndex]}" alt="Pokój hotelowy">
+                        </div>
+                        <button onclick="changeSlide(1)">&#10095;</button>
                     </div>
+
+                    <p>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor.</p>
                 </div>
-            `;
-        },
-        gallery: () => `
-            <div class="content">
-                <h1>Galeria</h1>
-                <p>Zdjęcia obiektu...</p>
-            </div>
-        `,
-        contact: () => `
-            <div class="content">
-                <h1>Kontakt</h1>
-                <p>Dane kontaktowe hotelu...</p>
-            </div>
-        `,
-        reserve: () => {
-            setTimeout(initializeReservationPage, 50);
-            return `
+            `,
+            about: () => `
                 <div class="content">
-                    <h1>Zarezerwuj pobyt</h1>
-
-                    <div class="booking-container" style="display: flex; gap: 25px; justify-content: center; align-items: flex-start; margin-top: 20px; text-align: left; flex-wrap: wrap;">
-
-                        <!-- LEWA STRONA: Wybór pokoju i kalendarz -->
-                        <div class="calendar-section" style="flex: 1; min-width: 280px; max-width: 320px; background: white; padding: 15px; border-radius: 8px; color: black; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
-                            <label style="font-weight: bold; display: block; margin-bottom: 5px; color: darkblue;">Wybierz pokój:</label>
-                            <select id="res-room-select" onchange="loadOccupiedDates()" style="width: 100%; padding: 8px; margin-bottom: 15px; border-radius: 4px; border: 1px solid #ccc; font-size: 14px;"></select>
-
-                            <div class="calendar-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                                <button onclick="changeMonth(-1)" style="background: darkblue; color: white; border: none; padding: 4px 8px; cursor: pointer; border-radius: 4px; font-weight: bold;">&lt;</button>
-                                <span id="calendar-month-year" style="font-weight: bold; font-size: 14px;"></span>
-                                <button onclick="changeMonth(1)" style="background: darkblue; color: white; border: none; padding: 4px 8px; cursor: pointer; border-radius: 4px; font-weight: bold;">&gt;</button>
-                            </div>
-
-                            <div class="calendar-grid" id="calendar-days-grid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 12px;">
-                            </div>
-
-                            <div style="margin-top: 12px; font-size: 11px; display: flex; gap: 10px; justify-content: center; border-top: 1px solid #eee; padding-top: 8px;">
-                                <span><span style="display:inline-block; width:10px; height:10px; background:#ff4d4d; border-radius:2px;"></span> Zajęte</span>
-                                <span><span style="display:inline-block; width:10px; height:10px; background:#28a745; border-radius:2px;"></span> Wybrane</span>
-                            </div>
-                        </div>
-
-                        <!-- PRAWA STRONA: Dane klienta -->
-                        <div class="form-section" style="flex: 1; min-width: 280px; max-width: 350px; background: white; padding: 15px; border-radius: 8px; color: black; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
-                            <form id="real-reservation-form" onsubmit="submitReservation(event)">
-                                <h3 style="margin-top: 0; color: darkblue; border-bottom: 2px solid #eee; padding-bottom: 5px; font-size: 16px;">Termin</h3>
-
-                                <p style="margin: 4px 0; font-size: 14px;"><strong>Zameldowanie:</strong> <span id="info-checkin" style="color: green; font-weight: bold;">Nie wybrano</span></p>
-                                <p style="margin: 4px 0; margin-bottom: 12px; font-size: 14px;"><strong>Wymeldowanie:</strong> <span id="info-checkout" style="color: green; font-weight: bold;">Nie wybrano</span></p>
-
-                                <h3 style="color: darkblue; border-bottom: 2px solid #eee; padding-bottom: 5px; font-size: 16px; margin-top: 15px;">Dane gościa</h3>
-
-                                <label style="display:block; margin-top: 8px; font-weight: bold; font-size: 13px;">Imię:</label>
-                                <input type="text" id="guest-firstname" required style="width: 100%; padding: 6px; margin-top: 3px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 14px;">
-
-                                <label style="display:block; margin-top: 8px; font-weight: bold; font-size: 13px;">Nazwisko:</label>
-                                <input type="text" id="guest-lastname" required style="width: 100%; padding: 6px; margin-top: 3px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 14px;">
-
-                                <label style="display:block; margin-top: 8px; font-weight: bold; font-size: 13px;">Email:</label>
-                                <input type="email" id="guest-email" style="width: 100%; padding: 6px; margin-top: 3px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 14px;">
-
-                                <button type="submit" style="width:100%; margin-top: 15px; background: darkblue; color: white; border: none; padding: 10px; font-weight: bold; border-radius: 4px; cursor: pointer; font-size: 14px;">Potwierdź rezerwację</button>
-                            </form>
-                        </div>
-
-                    </div>
+                    <h1>O nas</h1>
+                    <p>Informacje o hotelu Velaris...</p>
                 </div>
-            `;
+            `,
+            restaurant: () => `
+                <div class="content">
+                    <h1>Restauracja</h1>
+                    <p>Menu i opis naszej hotelowej restauracji...</p>
+                </div>
+            `,
+            rooms: () => {
+                setTimeout(fetchRoomsFromApi, 50);
+                return `
+                    <div class="content">
+                        <h1>Nasze Pokoje</h1>
+                        <p>Poniżej znajduje się lista pokoi pobrana bezpośrednio z bazy danych przez Spring Boot REST API:</p>
+                        <div id="rooms-list" class="rooms-grid">
+                            <p>Ładowanie pokoi z serwera...</p>
+                        </div>
+                    </div>
+                `;
+            },
+            gallery: () => `
+                <div class="content">
+                    <h1>Galeria</h1>
+                    <p>Zdjęcia obiektu...</p>
+                </div>
+            `,
+            contact: () => `
+                <div class="content">
+                    <h1>Kontakt</h1>
+                    <p>Dane kontaktowe hotelu...</p>
+                </div>
+            `,
+            reserve: () => {
+                setTimeout(initializeReservationPage, 50);
+                return `
+                    <div class="content">
+                        <h1>Zarezerwuj pobyt</h1>
+
+                        <div class="booking-container" style="display: flex; gap: 25px; justify-content: center; align-items: flex-start; margin-top: 20px; text-align: left; flex-wrap: wrap;">
+
+                            <!-- LEWA STRONA: Wybór pokoju i kalendarz -->
+                            <div class="calendar-section" style="flex: 1; min-width: 280px; max-width: 320px; background: white; padding: 15px; border-radius: 8px; color: black; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
+                                <label style="font-weight: bold; display: block; margin-bottom: 5px; color: darkblue;">Wybierz pokój:</label>
+                                <select id="res-room-select" onchange="loadOccupiedDates()" style="width: 100%; padding: 8px; margin-bottom: 15px; border-radius: 4px; border: 1px solid #ccc; font-size: 14px;"></select>
+
+                                <div class="calendar-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                    <button onclick="changeMonth(-1)" style="background: darkblue; color: white; border: none; padding: 4px 8px; cursor: pointer; border-radius: 4px; font-weight: bold;">&lt;</button>
+                                    <span id="calendar-month-year" style="font-weight: bold; font-size: 14px;"></span>
+                                    <button onclick="changeMonth(1)" style="background: darkblue; color: white; border: none; padding: 4px 8px; cursor: pointer; border-radius: 4px; font-weight: bold;">&gt;</button>
+                                </div>
+
+                                <div class="calendar-grid" id="calendar-days-grid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 12px;">
+                                </div>
+
+                                <div style="margin-top: 12px; font-size: 11px; display: flex; gap: 10px; justify-content: center; border-top: 1px solid #eee; padding-top: 8px;">
+                                    <span><span style="display:inline-block; width:10px; height:10px; background:#ff4d4d; border-radius:2px;"></span> Zajęte</span>
+                                    <span><span style="display:inline-block; width:10px; height:10px; background:#28a745; border-radius:2px;"></span> Wybrane</span>
+                                </div>
+                            </div>
+
+                            <!-- PRAWA STRONA: Dane klienta -->
+                            <div class="form-section" style="flex: 1; min-width: 280px; max-width: 350px; background: white; padding: 15px; border-radius: 8px; color: black; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
+                                <form id="real-reservation-form" onsubmit="submitReservation(event)">
+                                    <h3 style="margin-top: 0; color: darkblue; border-bottom: 2px solid #eee; padding-bottom: 5px; font-size: 16px;">Termin</h3>
+
+                                    <p style="margin: 4px 0; font-size: 14px;"><strong>Zameldowanie:</strong> <span id="info-checkin" style="color: green; font-weight: bold;">Nie wybrano</span></p>
+                                    <p style="margin: 4px 0; margin-bottom: 12px; font-size: 14px;"><strong>Wymeldowanie:</strong> <span id="info-checkout" style="color: green; font-weight: bold;">Nie wybrano</span></p>
+
+                                    <h3 style="color: darkblue; border-bottom: 2px solid #eee; padding-bottom: 5px; font-size: 16px; margin-top: 15px;">Dane gościa</h3>
+
+                                    <label style="display:block; margin-top: 8px; font-weight: bold; font-size: 13px;">Imię:</label>
+                                    <input type="text" id="guest-firstname" required style="width: 100%; padding: 6px; margin-top: 3px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 14px;">
+
+                                    <label style="display:block; margin-top: 8px; font-weight: bold; font-size: 13px;">Nazwisko:</label>
+                                    <input type="text" id="guest-lastname" required style="width: 100%; padding: 6px; margin-top: 3px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 14px;">
+
+                                    <label style="display:block; margin-top: 8px; font-weight: bold; font-size: 13px;">Email:</label>
+                                    <input type="email" id="guest-email" style="width: 100%; padding: 6px; margin-top: 3px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 14px;">
+
+                                    <button type="submit" style="width:100%; margin-top: 15px; background: darkblue; color: white; border: none; padding: 10px; font-weight: bold; border-radius: 4px; cursor: pointer; font-size: 14px;">Potwierdź rezerwację</button>
+                                </form>
+                            </div>
+
+                        </div>
+                    </div>
+                `;
+            }
+        };
+
+        const mainElement = document.getElementById("app-main");
+
+        function navigateTo(pageKey) {
+            if (views[pageKey]) {
+                mainElement.innerHTML = views[pageKey]();
+
+                document.querySelectorAll("header nav a").forEach(link => {
+                    if (link.getAttribute("data-page") === pageKey) {
+                        link.classList.add("active");
+                    } else {
+                        link.classList.remove("active");
+                    }
+                });
+            }
         }
-    };
 
-    const mainElement = document.getElementById("app-main");
-
-    function navigateTo(pageKey) {
-        if (views[pageKey]) {
-            mainElement.innerHTML = views[pageKey]();
-
-            document.querySelectorAll("header nav a").forEach(link => {
-                if (link.getAttribute("data-page") === pageKey) {
-                    link.classList.add("active");
-                } else {
-                    link.classList.remove("active");
-                }
+        document.querySelectorAll("header nav a").forEach(link => {
+            link.addEventListener("click", (event) => {
+                event.preventDefault();
+                const page = link.getAttribute("data-page");
+                navigateTo(page);
             });
-        }
-    }
-
-    document.querySelectorAll("header nav a").forEach(link => {
-        link.addEventListener("click", (event) => {
-            event.preventDefault();
-            const page = link.getAttribute("data-page");
-            navigateTo(page);
         });
-    });
 
-    function changeSlide(direction) {
-        currentSliderIndex = (currentSliderIndex + direction + sliderImages.length) % sliderImages.length;
-        const imgElement = document.getElementById("slider-image");
-        if (imgElement) {
-            imgElement.src = sliderImages[currentSliderIndex];
+        function changeSlide(direction) {
+            currentSliderIndex = (currentSliderIndex + direction + sliderImages.length) % sliderImages.length;
+            const imgElement = document.getElementById("slider-image");
+            if (imgElement) {
+                imgElement.src = sliderImages[currentSliderIndex];
+            }
         }
+
+        function fetchRoomsFromApi() {
+        const roomsContainer = document.getElementById("rooms-list");
+        if (!roomsContainer) return;
+
+        fetch('/api/rooms')
+            .then(response => response.json())
+            .then(rooms => {
+                if(rooms.length === 0) {
+                    roomsContainer.innerHTML = "<p>Brak dostępnych pokoi w systemie.</p>";
+                    return;
+                }
+
+                roomsContainer.innerHTML = rooms.map(room => `
+                    <div class="room-card" style="background: white; padding: 20px; margin: 10px; border-radius: 8px; text-align: left; color: black;">
+                        <h3>${room.nazwa}</h3>
+                        <p>${room.description || 'Brak opisu'}</p>
+                        <p><strong>Cena od: ${room.cena} PLN / doba</strong></p>
+                        <button class="select-room-btn">Wybierz</button>
+                    </div>
+                `).join('');
+            })
+            .catch(error => {
+                console.error("Problem:", error);
+                roomsContainer.innerHTML = `<p style="color:red;">Nie udało się załadować pokoi.</p>`;
+            });
     }
 
-    function fetchRoomsFromApi() {
-    const roomsContainer = document.getElementById("rooms-list");
-    if (!roomsContainer) return;
+        // LOGIKA MODUŁU REZERWACJI
+        function initializeReservationPage() {
+        const select = document.getElementById("res-room-select");
+        if (!select) return;
 
-    fetch('/api/rooms')
-        .then(response => response.json())
-        .then(rooms => {
-            if(rooms.length === 0) {
-                roomsContainer.innerHTML = "<p>Brak dostępnych pokoi w systemie.</p>";
+        fetch('/api/rooms')
+            .then(res => res.json())
+            .then(rooms => {
+                select.innerHTML = rooms.map(r => `
+                    <option value="${r.id}#${r.nazwa}">
+                        ${r.nazwa} (${r.cena} PLN/doba)
+                    </option>
+                `).join('');
+
+                loadOccupiedDates();
+            })
+            .catch(err => {
+                console.error("Nie udało się załadować listy pokoi do formularza:", err);
+            });
+    }
+
+        function loadOccupiedDates() {
+            const roomSelect = document.getElementById("res-room-select");
+            if (!roomSelect || !roomSelect.value) return;
+
+            // Wyciągamy samo ID z formatu "ID#Nazwa"
+            const roomId = roomSelect.value.split("#")[0];
+
+            selectedCheckIn = null;
+            selectedCheckOut = null;
+            document.getElementById("info-checkin").innerText = "Nie wybrano";
+            document.getElementById("info-checkout").innerText = "Nie wybrano";
+
+            fetch(`/api/reservations/occupied/${roomId}`)
+                .then(res => res.json())
+                .then(dates => {
+                    occupiedDates = dates.map(d => {
+                        if (typeof d === "string") return d.split("T")[0];
+                        let dateObj = new Date(d);
+                        return dateObj.toISOString().split("T")[0];
+                    });
+                    renderCalendar();
+                })
+                .catch(err => {
+                    console.error("Błąd pobierania zajętych dat:", err);
+                    occupiedDates = [];
+                    renderCalendar();
+                });
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById("calendar-days-grid");
+            const monthYearLabel = document.getElementById("calendar-month-year");
+            if (!grid) return;
+
+            grid.innerHTML = "";
+            const year = currentCalDate.getFullYear();
+            const month = currentCalDate.getMonth();
+
+            const monthNames = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
+            monthYearLabel.innerText = `${monthNames[month]} ${year}`;
+
+            const daysOfWeek = ["Pn", "Wt", "Śr", "Cz", "Pt", "Sb", "Nd"];
+            daysOfWeek.forEach(d => {
+                grid.innerHTML += `<div style="font-weight: bold; padding: 3px; border-bottom: 1px solid #eee; color: #555;">${d}</div>`;
+            });
+
+            const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7;
+            const totalDays = new Date(year, month + 1, 0).getDate();
+
+            for (let i = 0; i < firstDayIndex; i++) {
+                grid.innerHTML += `<div></div>`;
+            }
+
+            for (let day = 1; day <= totalDays; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const isOccupied = occupiedDates.includes(dateStr);
+
+                let bg = "transparent";
+                let color = "black";
+                let cursor = "pointer";
+
+                if (isOccupied) {
+                    bg = "#ff4d4d";
+                    color = "white";
+                    cursor = "not-allowed";
+                } else if (selectedCheckIn === dateStr || selectedCheckOut === dateStr) {
+                    bg = "#28a745";
+                    color = "white";
+                } else if (selectedCheckIn && selectedCheckOut && dateStr > selectedCheckIn && dateStr < selectedCheckOut) {
+                    bg = "#d4edda";
+                }
+
+                grid.innerHTML += `
+                    <div onclick="${isOccupied ? '' : `selectDate('${dateStr}')`}"
+                         style="background: ${bg}; color: ${color}; padding: 6px 0; cursor: ${cursor}; border-radius: 4px; font-weight: 500;">
+                         ${day}
+                    </div>`;
+            }
+        }
+
+        function changeMonth(direction) {
+            currentCalDate.setMonth(currentCalDate.getMonth() + direction);
+            renderCalendar();
+        }
+
+        function selectDate(dateStr) {
+            if (!selectedCheckIn || (selectedCheckIn && selectedCheckOut)) {
+                selectedCheckIn = dateStr;
+                selectedCheckOut = null;
+                document.getElementById("info-checkin").innerText = dateStr;
+                document.getElementById("info-checkout").innerText = "Nie wybrano";
+            } else if (selectedCheckIn && !selectedCheckOut) {
+                if (dateStr < selectedCheckIn) {
+                    selectedCheckIn = dateStr;
+                    document.getElementById("info-checkin").innerText = dateStr;
+                } else {
+                    selectedCheckOut = dateStr;
+                    document.getElementById("info-checkout").innerText = dateStr;
+                }
+            }
+            renderCalendar();
+        }
+
+        function submitReservation(event) {
+            event.preventDefault();
+
+            if (!selectedCheckIn || !selectedCheckOut) {
+                alert("Proszę zaznaczyć zakres dat (zameldowanie i wymeldowanie) w kalendarzu!");
                 return;
             }
 
-            roomsContainer.innerHTML = rooms.map(room => `
-                <div class="room-card" style="background: white; padding: 20px; margin: 10px; border-radius: 8px; text-align: left; color: black;">
-                    <h3>${room.nazwa}</h3>
-                    <p>${room.description || 'Brak opisu'}</p>
-                    <p><strong>Cena od: ${room.cena} PLN / doba</strong></p>
-                    <button class="select-room-btn">Wybierz</button>
-                </div>
-            `).join('');
-        })
-        .catch(error => {
-            console.error("Problem:", error);
-            roomsContainer.innerHTML = `<p style="color:red;">Nie udało się załadować pokoi.</p>`;
-        });
-}
+            const roomSelect = document.getElementById("res-room-select");
+            const firstName = document.getElementById("guest-firstname").value.trim();
+            const lastName = document.getElementById("guest-lastname").value.trim();
 
-    // LOGIKA MODUŁU REZERWACJI
-    function initializeReservationPage() {
-    const select = document.getElementById("res-room-select");
-    if (!select) return;
+            // Klucze w JSON są precyzyjnie dopasowane pod nazewnictwo getterów/setterów w Twoim RezerwacjaDto!
+            const reservationData = {
+                id: null,
+                klient: `${firstName} ${lastName}`,
+                pokoj: roomSelect.value, // Zwróci np. "1#Pokój Jednoosobowy Gwiaździsty"
+                dataRozp: selectedCheckIn,   // Jackson zmapuje na setDataRozp()
+                dataWymel: selectedCheckOut  // Jackson zmapuje na setDataWymel()
+            };
 
-    fetch('/api/rooms')
-        .then(res => res.json())
-        .then(rooms => {
-            select.innerHTML = rooms.map(r => `
-                <option value="${r.id}#${r.nazwa}">
-                    ${r.nazwa} (${r.cena} PLN/doba)
-                </option>
-            `).join('');
+            if (!isUserAuthenticated) {
+            alert("Musisz być zalogowana, aby zatwierdzić rezerwację. Przekierowuję do panelu logowania.");
+            sessionStorage.setItem('pendingReservation', JSON.stringify(reservationData));
+            window.location.href = "/login";
+            return; // Przerwanie dalszego wykonywania funkcji
+        }
 
-            loadOccupiedDates();
-        })
-        .catch(err => {
-            console.error("Nie udało się załadować listy pokoi do formularza:", err);
-        });
-}
-
-    function loadOccupiedDates() {
-        const roomSelect = document.getElementById("res-room-select");
-        if (!roomSelect || !roomSelect.value) return;
-
-        // Wyciągamy samo ID z formatu "ID#Nazwa"
-        const roomId = roomSelect.value.split("#")[0];
-
-        selectedCheckIn = null;
-        selectedCheckOut = null;
-        document.getElementById("info-checkin").innerText = "Nie wybrano";
-        document.getElementById("info-checkout").innerText = "Nie wybrano";
-
-        fetch(`/api/reservations/occupied/${roomId}`)
-            .then(res => res.json())
-            .then(dates => {
-                occupiedDates = dates.map(d => {
-                    if (typeof d === "string") return d.split("T")[0];
-                    let dateObj = new Date(d);
-                    return dateObj.toISOString().split("T")[0];
-                });
-                renderCalendar();
+            fetch('/api/reservations', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(reservationData)
+            })
+            .then(res => {
+                if (res.ok) {
+                    alert("Sukces! Rezerwacja została zapisana w bazie danych.");
+                    navigateTo("start");
+                } else {
+                    alert("Błąd po stronie serwera. Sprawdź logi w konsoli IDE.");
+                }
             })
             .catch(err => {
-                console.error("Błąd pobierania zajętych dat:", err);
-                occupiedDates = [];
-                renderCalendar();
+                console.error("Błąd sieciowy podczas wysyłania rezerwacji:", err);
+                alert("Brak połączenia z serwerem.");
+            });
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            navigateTo("start");
+            checkAuthStatus();
+        });
+
+
+
+        function checkAuthStatus() {
+        const authLinks = document.getElementById("auth-links");
+        authLinks.removeAttribute("style");
+
+        fetch('/api/me')
+            .then(response => {
+                if (!response.ok) throw new Error("Brak autoryzacji");
+                return response.json();
+            })
+            .then(data => {
+                if (data.authenticated) {
+                    isUserAuthenticated = true; // ZAKTUALIZOWANA FLAGA
+                    authLinks.innerHTML = `
+                        <a href="/user/dashboard" class="auth-btn">Moje konto</a>
+                        <a href="/logout" class="auth-btn logout">Wyloguj</a>
+                    `;
+                }
+            })
+            .catch(() => {
+                isUserAuthenticated = false; // ZAKTUALIZOWANA FLAGA
+                authLinks.innerHTML = `
+                    <a href="/login" class="auth-btn">Logowanie</a>
+                    <a href="/register" class="auth-btn">Rejestracja</a>
+                `;
             });
     }
-
-    function renderCalendar() {
-        const grid = document.getElementById("calendar-days-grid");
-        const monthYearLabel = document.getElementById("calendar-month-year");
-        if (!grid) return;
-
-        grid.innerHTML = "";
-        const year = currentCalDate.getFullYear();
-        const month = currentCalDate.getMonth();
-
-        const monthNames = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
-        monthYearLabel.innerText = `${monthNames[month]} ${year}`;
-
-        const daysOfWeek = ["Pn", "Wt", "Śr", "Cz", "Pt", "Sb", "Nd"];
-        daysOfWeek.forEach(d => {
-            grid.innerHTML += `<div style="font-weight: bold; padding: 3px; border-bottom: 1px solid #eee; color: #555;">${d}</div>`;
-        });
-
-        const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7;
-        const totalDays = new Date(year, month + 1, 0).getDate();
-
-        for (let i = 0; i < firstDayIndex; i++) {
-            grid.innerHTML += `<div></div>`;
-        }
-
-        for (let day = 1; day <= totalDays; day++) {
-            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-            const isOccupied = occupiedDates.includes(dateStr);
-
-            let bg = "transparent";
-            let color = "black";
-            let cursor = "pointer";
-
-            if (isOccupied) {
-                bg = "#ff4d4d";
-                color = "white";
-                cursor = "not-allowed";
-            } else if (selectedCheckIn === dateStr || selectedCheckOut === dateStr) {
-                bg = "#28a745";
-                color = "white";
-            } else if (selectedCheckIn && selectedCheckOut && dateStr > selectedCheckIn && dateStr < selectedCheckOut) {
-                bg = "#d4edda";
-            }
-
-            grid.innerHTML += `
-                <div onclick="${isOccupied ? '' : `selectDate('${dateStr}')`}"
-                     style="background: ${bg}; color: ${color}; padding: 6px 0; cursor: ${cursor}; border-radius: 4px; font-weight: 500;">
-                     ${day}
-                </div>`;
-        }
-    }
-
-    function changeMonth(direction) {
-        currentCalDate.setMonth(currentCalDate.getMonth() + direction);
-        renderCalendar();
-    }
-
-    function selectDate(dateStr) {
-        if (!selectedCheckIn || (selectedCheckIn && selectedCheckOut)) {
-            selectedCheckIn = dateStr;
-            selectedCheckOut = null;
-            document.getElementById("info-checkin").innerText = dateStr;
-            document.getElementById("info-checkout").innerText = "Nie wybrano";
-        } else if (selectedCheckIn && !selectedCheckOut) {
-            if (dateStr < selectedCheckIn) {
-                selectedCheckIn = dateStr;
-                document.getElementById("info-checkin").innerText = dateStr;
-            } else {
-                selectedCheckOut = dateStr;
-                document.getElementById("info-checkout").innerText = dateStr;
-            }
-        }
-        renderCalendar();
-    }
-
-    function submitReservation(event) {
-        event.preventDefault();
-
-        if (!selectedCheckIn || !selectedCheckOut) {
-            alert("Proszę zaznaczyć zakres dat (zameldowanie i wymeldowanie) w kalendarzu!");
-            return;
-        }
-
-        const roomSelect = document.getElementById("res-room-select");
-        const firstName = document.getElementById("guest-firstname").value.trim();
-        const lastName = document.getElementById("guest-lastname").value.trim();
-
-        // Klucze w JSON są precyzyjnie dopasowane pod nazewnictwo getterów/setterów w Twoim RezerwacjaDto!
-        const reservationData = {
-            id: null,
-            klient: `${firstName} ${lastName}`,
-            pokoj: roomSelect.value, // Zwróci np. "1#Pokój Jednoosobowy Gwiaździsty"
-            dataRozp: selectedCheckIn,   // Jackson zmapuje na setDataRozp()
-            dataWymel: selectedCheckOut  // Jackson zmapuje na setDataWymel()
-        };
-
-        fetch('/api/reservations', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(reservationData)
-        })
-        .then(res => {
-            if (res.ok) {
-                alert("Sukces! Rezerwacja została zapisana w bazie danych.");
-                navigateTo("start");
-            } else {
-                alert("Błąd po stronie serwera. Sprawdź logi w konsoli IDE.");
-            }
-        })
-        .catch(err => {
-            console.error("Błąd sieciowy podczas wysyłania rezerwacji:", err);
-            alert("Brak połączenia z serwerem.");
-        });
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-        navigateTo("start");
-    });
 </script>
 
 </body>

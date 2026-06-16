@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -21,29 +22,26 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/**").permitAll()
-                )
-                .csrf(csrf -> csrf.disable())
+                .csrf(AbstractHttpConfigurer::disable)
 
                 .authorizeHttpRequests(auth -> auth
-                        // Strony publiczne
+                        // === PUBLICZNE ===
                         .requestMatchers("/", "/index", "/login", "/register", "/api/rooms/**").permitAll()
                         .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
 
-                        // Admin
+                        // === DLA ZALOGOWANYCH ===
+                        .requestMatchers("/dashboard", "/my-reservations", "/api/reservations/**").authenticated()
+
+                        // === TYLKO ADMIN ===
                         .requestMatchers("/admin/**").hasRole("ADMIN")
 
-                        // Rezerwacje tylko dla zalogowanych
-                        .requestMatchers("/api/reservations/**").authenticated()
-
-                        // Wszystko inne wymaga logowania
+                        // Reszta wymaga logowania
                         .anyRequest().authenticated()
                 )
 
                 .formLogin(form -> form
                         .loginPage("/login")
-                        .defaultSuccessUrl("/", true)     // po zalogowaniu idź na stronę główną
+                        .defaultSuccessUrl("/dashboard", true)   // po zalogowaniu idziemy do dashboardu
                         .permitAll()
                 )
 

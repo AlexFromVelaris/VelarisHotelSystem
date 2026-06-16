@@ -17,6 +17,8 @@
         <a href="#" class="menu" data-page="gallery">Galeria</a>
         <a href="#" class="menu" data-page="contact">Kontakt</a>
         <a href="#" class="rezerwacja" data-page="reserve">Zarezerwuj</a>
+        <a href="/login" class="auth-link">Logowanie</a>
+        <a href="/register" class="auth-link">Rejestracja</a>
     </nav>
 </header>
 
@@ -188,7 +190,7 @@
                 roomsContainer.innerHTML = "<p>Brak dostępnych pokoi w systemie.</p>";
                 return;
             }
-            
+
             roomsContainer.innerHTML = rooms.map(room => `
                 <div class="room-card" style="background: white; padding: 20px; margin: 10px; border-radius: 8px; text-align: left; color: black;">
                     <h3>${room.nazwa}</h3>
@@ -217,7 +219,7 @@
                     ${r.nazwa} (${r.cena} PLN/doba)
                 </option>
             `).join('');
-            
+
             loadOccupiedDates();
         })
         .catch(err => {

@@ -26,8 +26,8 @@ public class Uzytkownik implements UserDetails {
     private String password; // zahashowane
 
     @Enumerated(EnumType.STRING)
-    private Role rola = Role.CLEINT;
-
+    @Column(name = "rola", length = 20)
+    private Role rola = Role.CLIENT;
     @OneToOne
     @JoinColumn(name = "klient_id")
     private Klient klient;
@@ -51,6 +51,8 @@ public class Uzytkownik implements UserDetails {
     public boolean isCredentialsNonExpired() { return true; }
     @Override
     public boolean isEnabled() { return true; }
+
+
 
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }

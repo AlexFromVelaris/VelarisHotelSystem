@@ -132,3 +132,21 @@
             align-items: center;
             justify-content: center;
         }
+
+        .auth-link {
+            color: white;
+            text-decoration: none;
+            font-size: 20px;
+            padding: 0 15px;
+            cursor: pointer;
+            transition: color 0.3s;
+            margin-left: 10px;
+        }
+
+        .auth-link:hover {
+            color: lightgray;
+        }
+
+        .auth-link.logged-in {
+            display: none;
+        }

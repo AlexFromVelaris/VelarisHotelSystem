@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admina - Velaris Hotel</title>
+    <link rel="stylesheet" href="/IndexStyle.css">
+    <style>
+        .admin-container { max-width: 1200px; margin: 40px auto; padding: 30px; background: rgba(255,255,255,0.95); border-radius: 12px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: darkblue; color: white; }
+        input { width: 100%; padding: 8px; margin: 4px 0; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 8px 16px; margin: 4px; border: none; border-radius: 4px; cursor: pointer; }
+        .btn-add { background: darkblue; color: white; }
+        .btn-delete { background: #d32f2f; color: white; }
+        .btn-edit { background: #2196f3; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="admin-container">
+    <h1>Witaj w panelu admina!</h1>
+    <p>Zalogowany jako: <strong th:text="${email}"></strong></p>
+
+    <h2>Użytkownicy</h2>
+    <button class="btn-add" onclick="addUser()">Dodaj użytkownika</button>
+    <table id="users-table">
+        <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Rola</th><th>Akcje</th></tr></thead>
+        <tbody></tbody>
+    </table>
+
+    <h2>Klienci</h2>
+    <button class="btn-add" onclick="addClient()">Dodaj klienta</button>
+    <table id="clients-table">
+        <thead><tr><th>ID</th><th>Imię</th><th>Nazwisko</th><th>Email</th><th>Akcje</th></tr></thead>
+        <tbody></tbody>
+    </table>
+
+    <h2>Pokoje</h2>
+    <button class="btn-add" onclick="addRoom()">Dodaj pokój</button>
+    <table id="rooms-table">
+        <thead><tr><th>ID</th><th>Nazwa</th><th>Cena</th><th>Opis</th><th>Akcje</th></tr></thead>
+        <tbody></tbody>
+    </table>
+
+    <h2>Rezerwacje</h2>
+    <table id="reservations-table">
+        <thead><tr><th>ID</th><th>Klient</th><th>Pokój</th><th>Data zameldowania</th><th>Data wymeldowania</th><th>Akcje</th></tr></thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+    let users = [];
+    let clients = [];
+    let rooms = [];
+    let reservations = [];
+
+    async function loadUsers() {
+        const res = await fetch('/admin/users');
+        users = await res.json();
+        renderUsers();
+    }
+    async function loadClients() {
+        const res = await fetch('/admin/clients');
+        clients = await res.json();
+        renderClients();
+    }
+    async function loadRooms() {
+        const res = await fetch('/admin/rooms');
+        rooms = await res.json();
+        renderRooms();
+    }
+    async function loadReservations() {
+        const res = await fetch('/admin/reservations');
+        reservations = await res.json();
+        renderReservations();
+    }
+
+    function renderUsers() {
+    const tbody = document.querySelector('#users-table tbody');
+    tbody.innerHTML = users.map(u => `
+        <tr>
+            <td>${u.id}</td>
+            <td>${u.username}</td>
+            <td>${u.email}</td>
+            <td>${u.role.name}</td>
+            <td>
+                <button class="btn-edit" onclick="editUser(${u.id})">Edytuj</button>
+                <button class="btn-delete" onclick="deleteUser(${u.id})">Usuń</button>
+            </td>
+        </tr>
+    `).join('');
+}
+    function renderClients() {
+        const tbody = document.querySelector('#clients-table tbody');
+        tbody.innerHTML = clients.map(c => `
+            <tr>
+                <td>${c.id}</td>
+                <td>${c.imie}</td>
+                <td>${c.nazwisko}</td>
+                <td>${c.email}</td>
+                <td>
+                    <button class="btn-edit" onclick="editClient(${c.id})">Edytuj</button>
+                    <button class="btn-delete" onclick="deleteClient(${c.id})">Usuń</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+    function renderRooms() {
+        const tbody = document.querySelector('#rooms-table tbody');
+        tbody.innerHTML = rooms.map(r => `
+            <tr>
+                <td>${r.id}</td>
+                <td>${r.nazwa}</td>
+                <td>${r.cena}</td>
+                <td>${r.description}</td>
+                <td>
+                    <button class="btn-edit" onclick="editRoom(${r.id})">Edytuj</button>
+                    <button class="btn-delete" onclick="deleteRoom(${r.id})">Usuń</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+    function renderReservations() {
+        const tbody = document.querySelector('#reservations-table tbody');
+        tbody.innerHTML = reservations.map(r => `
+            <tr>
+                <td>${r.id}</td>
+                <td>${r.klient}</td>
+                <td>${r.pokoj}</td>
+                <td>${r.dataRozp}</td>
+                <td>${r.dataWymel}</td>
+                <td>
+                    <button class="btn-delete" onclick="deleteReservation(${r.id})">Usuń</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function addUser() {
+        const username = prompt("Username");
+        const email = prompt("Email");
+        const password = prompt("Hasło");
+        const role = prompt("Rola (CLIENT/ADMIN)");
+        fetch('/admin/users', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({username, email, password, role: role || 'CLIENT'})
+        }).then(() => loadUsers());
+    }
+    function addClient() {
+        const imie = prompt("Imię");
+        const nazwisko = prompt("Nazwisko");
+        const email = prompt("Email");
+        fetch('/admin/clients', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({imie, nazwisko, email})
+        }).then(() => loadClients());
+    }
+    function addRoom() {
+        const nazwa = prompt("Nazwa");
+        const cena = prompt("Cena");
+        const description = prompt("Opis");
+        fetch('/admin/rooms', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({nazwa, cena, description})
+        }).then(() => loadRooms());
+    }
+    function addReservation() {
+        const klient = prompt("Klient");
+        const pokoj = prompt("Pokój (ID#Nazwa)");
+        const dataRozp = prompt("Data zameldowania (yyyy-MM-dd)");
+        const dataWymel = prompt("Data wymeldowania (yyyy-MM-dd)");
+        fetch('/admin/reservations', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({klient, pokoj, dataRozp, dataWymel})
+        }).then(() => loadReservations());
+    }
+
+    function editUser(id) {
+        const u = users.find(x => x.id === id);
+        const newUsername = prompt("Nowy username", u.username);
+        const newEmail = prompt("Nowy email", u.email);
+        const newRole = prompt("Nowa rola", u.role);
+        fetch(`/admin/users/${id}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({id, username: newUsername, email: newEmail, role: newRole})
+        }).then(() => loadUsers());
+    }
+    function editClient(id) {
+        const c = clients.find(x => x.id === id);
+        const newImie = prompt("Nowe imię", c.imie);
+        const newNazwisko = prompt("Nowe nazwisko", c.nazwisko);
+        const newEmail = prompt("Nowy email", c.email);
+        fetch(`/admin/clients/${id}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({id, imie: newImie, nazwisko: newNazwisko, email: newEmail})
+        }).then(() => loadClients());
+    }
+    function editRoom(id) {
+        const r = rooms.find(x => x.id === id);
+        const newNazwa = prompt("Nowa nazwa", r.nazwa);
+        const newCena = prompt("Nowa cena", r.cena);
+        const newDescription = prompt("Nowy opis", r.description);
+        fetch(`/admin/rooms/${id}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({id, nazwa: newNazwa, cena: newCena, description: newDescription})
+        }).then(() => loadRooms());
+    }
+    function deleteUser(id) { fetch(`/admin/users/${id}`, {method: 'DELETE'}).then(() => loadUsers()); }
+    function deleteClient(id) { fetch(`/admin/clients/${id}`, {method: 'DELETE'}).then(() => loadClients()); }
+    function deleteRoom(id) { fetch(`/admin/rooms/${id}`, {method: 'DELETE'}).then(() => loadRooms()); }
+    function deleteReservation(id) { fetch(`/admin/reservations/${id}`, {method: 'DELETE'}).then(() => loadReservations()); }
+
+    window.onload = () => {
+        loadUsers();
+        loadClients();
+        loadRooms();
+        loadReservations();
+    };
+</script>
+</body>
+</html>

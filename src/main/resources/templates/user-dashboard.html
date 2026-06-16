@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moje Konto - Velaris Hotel</title>
+    <link rel="stylesheet" href="/IndexStyle.css">
+    <style>
+        .dashboard-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 30px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 12px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: darkblue;
+            color: white;
+        }
+        .btn-cancel {
+            background: #d32f2f;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .btn-cancel:hover {
+            background: #b71c1c;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <h1>Witaj w swoim panelu!</h1>
+    <p>Zalogowany jako: <strong th:text="${email}"></strong></p>
+
+    <h2>Twoje rezerwacje</h2>
+
+    <div th:if="${rezerwacje.isEmpty()}">
+        <p>Nie masz jeszcze żadnych rezerwacji.</p>
+        <a href="/">Przejdź do rezerwacji</a>
+    </div>
+
+    <table th:if="${!rezerwacje.isEmpty()}">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Pokój</th>
+            <th>Data zameldowania</th>
+            <th>Data wymeldowania</th>
+            <th>Akcje</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="rez : ${rezerwacje}">
+            <td th:text="${rez.id}"></td>
+            <td th:text="${rez.pokoj}"></td>
+            <td th:text="${rez.dataRozp}"></td>
+            <td th:text="${rez.dataWymel}"></td>
+            <td>
+                <form th:action="@{/user/cancel-reservation}" method="post" style="display:inline;">
+                    <input type="hidden" name="id" th:value="${rez.id}">
+                    <button type="submit" class="btn-cancel"
+                            onclick="return confirm('Czy na pewno chcesz odwołać tę rezerwację?')">
+                        Odwołaj
+                    </button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <br>
+    <a href="/logout" style="color: darkred; font-weight: bold;">Wyloguj się</a>
+</div>
+
+
+<script>
+    window.addEventListener("DOMContentLoaded", () => {
+        const pendingRes = sessionStorage.getItem("pendingReservation");
+
+        if (pendingRes) {
+            fetch('/api/reservations', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: pendingRes
+            })
+            .then(res => {
+                sessionStorage.removeItem("pendingReservation");
+                if (res.ok) {
+                    alert("Zalogowano pomyślnie. Twoja oczekująca rezerwacja została zapisana!");
+                    window.location.reload();
+                } else {
+                    alert("Wystąpił błąd po stronie serwera podczas dodawania oczekującej rezerwacji.");
+                }
+            })
+            .catch(err => {
+                sessionStorage.removeItem("pendingReservation");
+                console.error("Błąd sieciowy:", err);
+            });
+        }
+    });
+</script>
+
+
+</body>
+</html>

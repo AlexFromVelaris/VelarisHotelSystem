@@ -1,0 +1,170 @@
+ html, body {
+            height: 100%;
+            margin: 0;
+            font-family: Arial, sans-serif; 
+        }
+
+        body {
+            background-color: #2c3e50; 
+            background-image: url("/images/velaris.png");
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-attachment: fixed; 
+            display: flex;    
+            flex-direction: column; 
+        }
+
+        header {
+            height: 75px;
+            background-color: darkblue;
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        header nav {
+            display: flex;
+            width: 100%;
+            align-items: center;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-size: 20px;
+            padding: 0 15px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        header a:hover {
+            color: lightgray;
+        }
+
+        .start {
+            margin-right: auto;
+            font-weight: bold;
+            font-size: 24px;
+        }
+
+        .rezerwacja {
+            margin-left: auto;
+            background-color: #d4af37;
+            padding: 10px 20px;
+            border-radius: 5px;
+            color: black;
+            font-weight: bold;
+        }
+
+        .rezerwacja:hover {
+            color: black;
+            background-color: #c5a028;
+        }
+
+        main {
+            flex: 1;       
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 0;
+        }
+
+        .content {
+            width: 80%;
+            max-width: 1000px;
+            padding: 40px;
+            background-color: rgba(250, 235, 215, 0.85); 
+            font-size: large;
+            text-align: center;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .RoomDisplay {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 30px 0;
+            gap: 20px;
+        }
+
+        .RoomDisplay button {
+            background-color: darkblue;
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            font-size: 24px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .RoomDisplay button:hover {
+            background-color: #00008b;
+        }
+
+        .image-container {
+            width: 600px;
+            height: 400px;
+            overflow: hidden;
+            border-radius: 8px;
+            border: 2px solid darkblue;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #ddd;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        footer {
+                   height: 50px;
+                   background-color: darkblue;
+                   color: white;
+                   font-size: 20px;
+                   display: flex;
+                   align-items: center;
+                   justify-content: center;
+               }
+
+               /* --- SEKCJA AUTORYZACJI --- */
+
+               #auth-links {
+                   display: inline-flex;
+                   gap: 15px;
+                   margin-left: 20px;
+                   border-left: 1px solid rgba(255, 255, 255, 0.3);
+                   padding-left: 20px;
+                   align-items: center;
+               }
+
+               .auth-btn {
+                   color: white;
+                   text-decoration: none;
+                   font-size: 18px;
+                   padding: 8px 16px;
+                   border: 1px solid white;
+                   border-radius: 5px;
+                   transition: all 0.3s;
+               }
+
+               .auth-btn:hover {
+                   background-color: white;
+                   color: darkblue;
+               }
+
+               .auth-btn.logout {
+                   border-color: #ff4d4d;
+                   color: #ff4d4d;
+               }
+
+               .auth-btn.logout:hover {
+                   background-color: #ff4d4d;
+                   color: white;
+               }

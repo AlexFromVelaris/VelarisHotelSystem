@@ -9,7 +9,7 @@ public class UzytkownikDto {
     private String email;
     private String password;        // tylko przy rejestracji
     private Role rola;
-    private Integer klientId;       // ID powiązanego klienta
+    private Integer klientId;       // ID powiązanego klienta (opcjonalnie)
 
     // Gettery i Settery
     public Integer getId() {
@@ -44,11 +44,11 @@ public class UzytkownikDto {
         this.password = password;
     }
 
-    public Role getRola() {
+    public Role getRole() {
         return rola;
     }
 
-    public void setRola(Role rola) {
+    public void setRole(Role rola) {
         this.rola = rola;
     }
 

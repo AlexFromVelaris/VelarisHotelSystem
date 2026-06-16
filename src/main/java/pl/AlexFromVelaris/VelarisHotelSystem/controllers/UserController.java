@@ -33,7 +33,7 @@ public class UserController {
 
     @PostMapping("/cancel-reservation")
     public String cancelReservation(@RequestParam Integer id, Authentication authentication) {
-        rezerwacjaService.cancelReservation(id);
+        rezerwacjaService.Delete(id);
         return "redirect:/user/dashboard";
     }
 }

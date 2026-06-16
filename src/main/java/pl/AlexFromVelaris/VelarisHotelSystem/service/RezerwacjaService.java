@@ -74,7 +74,7 @@ public class RezerwacjaService {
                 .toList();
     }
 
-    public void cancelReservation(Integer reservationId) {
+    public void Delete(Integer reservationId) {
         if (repository.existsById(reservationId)) {
             repository.deleteById(reservationId);
         }

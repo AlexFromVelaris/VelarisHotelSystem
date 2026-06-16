@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import pl.AlexFromVelaris.VelarisHotelSystem.dto.UzytkownikDto;
 import pl.AlexFromVelaris.VelarisHotelSystem.entity.Role;
 import pl.AlexFromVelaris.VelarisHotelSystem.entity.Uzytkownik;
 import pl.AlexFromVelaris.VelarisHotelSystem.entity.Klient; // DODANE
@@ -55,11 +56,11 @@ public class AuthController {
             }
 
             // 1. Rejestracja Użytkownika systemu
-            Uzytkownik user = new Uzytkownik();
+            UzytkownikDto user = new UzytkownikDto();
             user.setEmail(email);
             user.setUsername(username);
             user.setPassword(password);
-            user.setRola(Role.CLIENT);
+            user.setRole(Role.CLIENT);
 
             uzytkownikService.register(user);
 
